@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Crea Más Capital | Tablero Directivo de Riesgo y Rentabilidad · UAIR</title>
+  <style>
+    :root {
+      --bg-base: #060913;
+      --bg-panel: #0c1222;
+      --bg-card: #10182c;
+      --bg-card-hover: #141f38;
+      --border: #1e2d4a;
+      --border-bright: #2b416b;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --neon-green: #00f59b;
+      --neon-green-bg: rgba(0, 245, 155, 0.12);
+      --neon-amber: #ffb800;
+      --neon-amber-bg: rgba(255, 184, 0, 0.13);
+      --neon-red: #ff3b5c;
+      --neon-red-bg: rgba(255, 59, 92, 0.14);
+      --neon-cyan: #00d4ff;
+      --neon-purple: #a855f7;
+      --brand-blue: #0066cc;
+      --brand-sky: #4bbee3;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(circle at 15% 0%, #0d1833 0%, var(--bg-base) 55%);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+    .num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+    /* LOGO SVG */
+    .cmc-logo { display: inline-flex; align-items: center; gap: 12px; user-select: none; }
+    .cmc-logo-text { font-size: 24px; font-weight: 700; letter-spacing: -0.5px; display: flex; align-items: center; }
+    .cmc-logo-text .crea { color: var(--brand-sky); }
+    .cmc-logo-text .plus { color: var(--brand-blue); margin: 0 2px; font-weight: 800; }
+    .cmc-logo-text .cap { color: #1d82e6; }
+
+    /* LOGIN SCREEN */
+    #login-screen {
+      position: fixed; inset: 0; z-index: 9999;
+      background: radial-gradient(circle at 50% 25%, #0f1d3d 0%, #050811 75%);
+      display: flex; align-items: center; justify-content: center; padding: 20px;
+    }
+    .login-box {
+      width: 100%; max-width: 430px;
+      background: rgba(12, 18, 34, 0.92);
+      border: 1px solid var(--border-bright);
+      border-radius: 16px;
+      padding: 36px 30px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7), 0 0 40px rgba(0, 212, 255, 0.08);
+      text-align: center;
+    }
+    .login-badge {
+      display: inline-block; margin-top: 14px; padding: 4px 12px;
+      border-radius: 999px; font-size: 11px; font-weight: 600; letter-spacing: 1px;
+      text-transform: uppercase; color: var(--neon-cyan);
+      background: rgba(0, 212, 255, 0.1); border: 1px solid rgba(0, 212, 255, 0.25);
+    }
+    .login-title { font-size: 19px; font-weight: 700; margin-top: 16px; }
+    .login-sub { font-size: 13px; color: var(--text-muted); margin-top: 6px; }
+    .login-form { margin-top: 24px; text-align: left; }
+    .login-form label { display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 6px; font-weight: 600; }
+    .login-input {
+      width: 100%; padding: 12px 14px; border-radius: 10px;
+      background: #070b16; border: 1px solid var(--border-bright);
+      color: var(--text-main); font-size: 15px; font-family: var(--font-mono);
+      outline: none; transition: border-color .2s;
+    }
+    .login-input:focus { border-color: var(--neon-cyan); box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.15); }
+    .login-btn {
+      width: 100%; margin-top: 16px; padding: 12px; border: none; border-radius: 10px;
+      background: linear-gradient(135deg, #0066cc, #00a3ff);
+      color: #fff; font-weight: 700; font-size: 14px; cursor: pointer;
+      transition: transform .15s, box-shadow .2s;
+    }
+    .login-btn:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(0, 163, 255, 0.35); }
+    .login-error { color: var(--neon-red); font-size: 12px; margin-top: 10px; display: none; text-align: center; }
+    .login-foot { margin-top: 22px; font-size: 11px; color: var(--text-dim); border-top: 1px solid var(--border); padding-top: 14px; }
+
+    /* HEADER */
+    header {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(6, 9, 19, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+    }
+    .header-inner {
+      max-width: 1440px; margin: 0 auto;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
+    }
+    .header-meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .pill {
+      padding: 5px 11px; border-radius: 8px; font-size: 12px; font-weight: 600;
+      background: var(--bg-card); border: 1px solid var(--border); color: var(--text-muted);
+    }
+    .pill strong { color: var(--text-main); }
+    .pill.live { color: var(--neon-cyan); border-color: rgba(0, 212, 255, 0.3); }
+
+    /* MAIN CONTAINER */
+    main { max-width: 1440px; margin: 0 auto; padding: 22px 24px 60px; }
+
+    /* TOP HERO GRID: GLOBAL STATUS + STRATEGIC PULSE */
+    .hero-grid {
+      display: grid; grid-template-columns: 380px 1fr; gap: 18px; margin-bottom: 22px;
+    }
+    @media (max-width: 1120px) { .hero-grid { grid-template-columns: 1fr; } }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+    }
+    .panel-title {
+      font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;
+      color: var(--neon-cyan); margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between;
+    }
+
+    /* GLOBAL RISK DONUT & BARS */
+    .donut-wrap { display: flex; align-items: center; gap: 20px; margin-bottom: 16px; }
+    .donut-svg { width: 138px; height: 138px; flex-shrink: 0; filter: drop-shadow(0 0 12px rgba(0,0,0,0.5)); }
+    .status-list { flex: 1; display: flex; flex-direction: column; gap: 10px; }
+    .status-item {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px;
+      padding: 9px 12px; cursor: pointer; transition: all .2s;
+    }
+    .status-item:hover { border-color: var(--border-bright); transform: translateX(3px); }
+    .status-item-top { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; margin-bottom: 5px; }
+    .status-bar-bg { height: 6px; background: #070b16; border-radius: 99px; overflow: hidden; }
+    .status-bar-fill { height: 100%; border-radius: 99px; transition: width .5s ease; }
+
+    /* STRATEGIC PULSE 4 CARDS */
+    .pulse-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    @media (max-width: 720px) { .pulse-grid { grid-template-columns: 1fr; } }
+    .pulse-card {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 13px;
+      padding: 14px 16px; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .pulse-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .pulse-head span { font-size: 12px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: .5px; }
+    .pulse-kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+    .mini-kpi {
+      background: rgba(6, 9, 19, 0.65); border: 1px solid var(--border); border-radius: 9px; padding: 8px 10px;
+    }
+    .mini-kpi-label { font-size: 11px; color: var(--text-muted); }
+    .mini-kpi-val { font-size: 19px; font-weight: 800; margin: 2px 0; }
+    .mini-kpi-ref { font-size: 10.5px; color: var(--text-dim); }
+    .pulse-chart { height: 46px; width: 100%; }
+
+    /* CONTROLS BAR */
+    .controls-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      background: var(--bg-panel); border: 1px solid var(--border); border-radius: 14px;
+      padding: 12px 16px; margin-bottom: 20px;
+    }
+    .tabs, .filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .btn-tab, .btn-filter {
+      padding: 7px 13px; border-radius: 8px; font-size: 12px; font-weight: 600;
+      background: var(--bg-card); border: 1px solid var(--border); color: var(--text-muted);
+      cursor: pointer; transition: all .15s;
+    }
+    .btn-tab.active { background: rgba(0, 212, 255, 0.14); border-color: var(--neon-cyan); color: #fff; }
+    .btn-filter.active { background: rgba(255, 255, 255, 0.1); border-color: var(--text-main); color: #fff; }
+    select.month-select {
+      padding: 7px 12px; border-radius: 8px; background: #070b16;
+      border: 1px solid var(--border-bright); color: var(--text-main);
+      font-size: 12px; font-weight: 600; outline: none;
+    }
+
+    /* CATEGORY SECTIONS & KPI CARDS */
+    .cat-section { margin-bottom: 26px; }
+    .cat-header {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+      margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border);
+    }
+    .cat-title { font-size: 15px; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 8px; }
+    .cat-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--neon-cyan); box-shadow: 0 0 8px var(--neon-cyan); }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(295px, 1fr)); gap: 14px; }
+
+    .kpi-card {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 16px; cursor: pointer; transition: all .2s; position: relative; overflow: hidden;
+    }
+    .kpi-card:hover { background: var(--bg-card-hover); border-color: var(--border-bright); transform: translateY(-2px); }
+    .kpi-card.limit { border-left: 3px solid var(--neon-red); }
+    .kpi-card.tol { border-left: 3px solid var(--neon-amber); }
+    .kpi-card.appetite { border-left: 3px solid var(--neon-green); }
+
+    .kpi-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 10px; }
+    .kpi-name { font-size: 13.5px; font-weight: 700; color: var(--text-main); line-height: 1.3; }
+    .kpi-badges { display: flex; gap: 5px; flex-shrink: 0; align-items: center; }
+    .badge-cut {
+      font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 6px;
+      background: rgba(148, 163, 184, 0.12); color: var(--text-muted); font-family: var(--font-mono);
+    }
+    .badge-status {
+      font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 6px; text-transform: uppercase;
+    }
+    .badge-status.limit { background: var(--neon-red-bg); color: var(--neon-red); border: 1px solid rgba(255,59,92,0.35); }
+    .badge-status.tol { background: var(--neon-amber-bg); color: var(--neon-amber); border: 1px solid rgba(255,184,0,0.35); }
+    .badge-status.appetite { background: var(--neon-green-bg); color: var(--neon-green); border: 1px solid rgba(0,245,155,0.35); }
+
+    .kpi-mid { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .kpi-val { font-size: 26px; font-weight: 800; letter-spacing: -0.5px; }
+    .kpi-delta { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+    .kpi-spark { width: 115px; height: 38px; }
+
+    /* THERMOMETER BAR */
+    .thermo-labels { display: flex; justify-content: space-between; font-size: 10px; color: var(--text-dim); margin-bottom: 4px; font-family: var(--font-mono); }
+    .thermo-track { height: 6px; background: #070b16; border-radius: 99px; position: relative; overflow: hidden; }
+    .thermo-fill { height: 100%; border-radius: 99px; }
+
+    /* TRENDS & MATRIX VIEWS */
+    .hidden { display: none !important; }
+    .trends-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 16px; }
+    @media (max-width: 520px) { .trends-grid { grid-template-columns: 1fr; } }
+    .trend-card { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+    .trend-title { font-size: 13px; font-weight: 700; margin-bottom: 10px; color: var(--text-main); }
+
+    .matrix-wrap { overflow-x: auto; background: var(--bg-panel); border: 1px solid var(--border); border-radius: 14px; }
+    table.matrix { width: 100%; border-collapse: collapse; font-size: 12px; }
+    table.matrix th, table.matrix td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
+    table.matrix th:first-child, table.matrix td:first-child { text-align: left; position: sticky; left: 0; background: var(--bg-panel); font-weight: 700; }
+    table.matrix th { color: var(--neon-cyan); font-size: 11px; text-transform: uppercase; background: #090e1c; }
+    .cell-limit { color: var(--neon-red); font-weight: 700; }
+    .cell-tol { color: var(--neon-amber); font-weight: 700; }
+    .cell-app { color: var(--neon-green); }
+
+    /* MODAL */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 500; background: rgba(3, 6, 14, 0.82);
+      backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; padding: 18px;
+    }
+    .modal-box {
+      width: 100%; max-width: 680px; max-height: 90vh; overflow-y: auto;
+      background: var(--bg-panel); border: 1px solid var(--border-bright); border-radius: 16px; padding: 24px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.75);
+    }
+    .modal-close {
+      background: var(--bg-card); border: 1px solid var(--border); color: var(--text-main);
+      padding: 5px 11px; border-radius: 8px; cursor: pointer; font-weight: 700;
+    }
+    .detail-block { background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin-top: 12px; }
+    .detail-block h4 { font-size: 11px; text-transform: uppercase; letter-spacing: .8px; color: var(--neon-cyan); margin-bottom: 5px; }
+    .detail-block p { font-size: 13px; color: var(--text-main); }
+
+    /* FOOTER & UAIR UPDATE */
+    footer {
+      max-width: 1440px; margin: 0 auto; padding: 18px 24px 36px;
+      border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+      font-size: 12px; color: var(--text-dim);
+    }
+    .btn-uair {
+      background: rgba(0, 212, 255, 0.1); border: 1px solid rgba(0, 212, 255, 0.35);
+      color: var(--neon-cyan); padding: 8px 14px; border-radius: 8px; font-weight: 700; font-size: 12px; cursor: pointer;
+    }
+    .btn-uair:hover { background: rgba(0, 212, 255, 0.2); }
+    .admin-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+    .admin-input {
+      width: 100%; padding: 8px 10px; border-radius: 8px; background: #070b16;
+      border: 1px solid var(--border-bright); color: #fff; font-size: 12px; font-family: var(--font-mono);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- PANTALLA DE ACCESO -->
+  <div id="login-screen">
+    <div class="login-box">
+      <div class="cmc-logo" style="justify-content:center;">
+        <svg width="42" height="42" viewBox="0 0 64 64" fill="none">
+          <rect x="24" y="4" width="16" height="9" rx="3" fill="#0066CC"/>
+          <rect x="24" y="51" width="16" height="9" rx="3" fill="#0066CC"/>
+          <rect x="4" y="24" width="9" height="16" rx="3" fill="#0066CC"/>
+          <rect x="51" y="24" width="9" height="16" rx="3" fill="#0066CC"/>
+          <rect x="10" y="10" width="12" height="12" rx="3" fill="#0066CC"/>
+          <rect x="42" y="10" width="12" height="12" rx="3" fill="#0066CC"/>
+          <rect x="10" y="42" width="12" height="12" rx="3" fill="#0066CC"/>
+          <rect x="42" y="42" width="12" height="12" rx="3" fill="#0066CC"/>
+        </svg>
+        <div class="cmc-logo-text"><span class="crea">crea</span><span class="plus">+</span><span class="cap">capital</span></div>
+      </div>
+      <div class="login-badge">Unidad de Administración Integral de Riesgos</div>
+      <h1 class="login-title">Tablero Directivo de Riesgo y Rentabilidad</h1>
+      <p class="login-sub">Crea Más Capital, S.A.P.I. de C.V., SOFOM E.N.R. · Acceso restringido a Consejo y Comité de Riesgos</p>
+      <form class="login-form" onsubmit="return checkLogin(event)">
+        <label for="pwd-input">Clave de acceso institucional</label>
+        <input id="pwd-input" class="login-input" type="password" placeholder="Ingresa la contraseña" autocomplete="off" required />
+        <button type="submit" class="login-btn">Ingresar al Tablero Ejecutivo</button>
+        <div id="login-error" class="login-error">Contraseña incorrecta. Verifica con el Titular de la UAIR.</div>
+      </form>
+      <div class="login-foot">Información confidencial · Marco de Apetito, Tolerancia y Límites Prudenciales</div>
+    </div>
+  </div>
+
+  <!-- ENCABEZADO -->
+  <header>
+    <div class="header-inner">
+      <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+        <div class="cmc-logo">
+          <svg width="34" height="34" viewBox="0 0 64 64" fill="none">
+            <rect x="24" y="4" width="16" height="9" rx="3" fill="#0066CC"/>
+            <rect x="24" y="51" width="16" height="9" rx="3" fill="#0066CC"/>
+            <rect x="4" y="24" width="9" height="16" rx="3" fill="#0066CC"/>
+            <rect x="51" y="24" width="9" height="16" rx="3" fill="#0066CC"/>
+            <rect x="10" y="10" width="12" height="12" rx="3" fill="#0066CC"/>
+            <rect x="42" y="10" width="12" height="12" rx="3" fill="#0066CC"/>
+            <rect x="10" y="42" width="12" height="12" rx="3" fill="#0066CC"/>
+            <rect x="42" y="42" width="12" height="12" rx="3" fill="#0066CC"/>
+          </svg>
+          <div class="cmc-logo-text" style="font-size:21px;"><span class="crea">crea</span><span class="plus">+</span><span class="cap">capital</span></div>
+        </div>
+        <div>
+          <div style="font-size:14px;font-weight:700;">Sistema de Monitoreo de Riesgo y Rentabilidad</div>
+          <div style="font-size:11px;color:var(--text-muted);">Crea Más Capital, S.A.P.I. de C.V., SOFOM E.N.R. · UAIR</div>
+        </div>
+      </div>
+      <div class="header-meta">
+        <span class="pill live">● Terminal Ejecutiva 2026</span>
+        <span class="pill">Crédito/Conc.: <strong>Nov 2026</strong></span>
+        <span class="pill">Edos. Fin.: <strong>Ago 2026</strong></span>
+        <span class="pill">Mercado/Liq.: <strong>May 2026</strong></span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- BLOQUE SUPERIOR: ESTATUS GLOBAL + PULSO ESTRATÉGICO -->
+    <section class="hero-grid">
+      <div class="panel">
+        <div class="panel-title">
+          <span>Estatus Global del Marco de Riesgos</span>
+          <span class="num" style="color:var(--text-muted);">22 KPIs</span>
+        </div>
+        <div class="donut-wrap">
+          <svg id="global-donut" class="donut-svg" viewBox="0 0 120 120"></svg>
+          <div class="status-list" id="global-bars"></div>
+        </div>
+        <div style="font-size:11.5px;color:var(--text-muted);background:rgba(6,9,19,0.55);padding:10px 12px;border-radius:10px;border:1px solid var(--border);">
+          <strong style="color:#fff;">Lectura ejecutiva:</strong> Solidez patrimonial alta (<span class="num" style="color:var(--neon-green);">ICAP 38.37%</span>) y spread amplio (<span class="num" style="color:var(--neon-green);">9.71%</span>), contrastados por concentración crediticia (<span class="num" style="color:var(--neon-red);">192% / 159% cap.</span>) y repunte de mora (<span class="num" style="color:var(--neon-red);">22.03%</span>).
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">
+          <span>Pulso Estratégico · Contraste Balance vs. Riesgo</span>
+          <span style="font-size:11px;color:var(--text-muted);">Último corte disponible</span>
+        </div>
+        <div class="pulse-grid" id="pulse-grid"></div>
+      </div>
+    </section>
+
+    <!-- BARRA DE CONTROLES -->
+    <section class="controls-bar">
+      <div class="tabs">
+        <button class="btn-tab active" onclick="switchView('kpis', this)">Tarjetas KPI (5 Categorías)</button>
+        <button class="btn-tab" onclick="switchView('trends', this)">Tendencias por Bloque</button>
+        <button class="btn-tab" onclick="switchView('matrix', this)">Matriz Histórica 2026</button>
+      </div>
+      <div class="filters">
+        <button class="btn-filter active" data-filter="all" onclick="setStatusFilter('all', this)">Todos (22)</button>
+        <button class="btn-filter" data-filter="limit" onclick="setStatusFilter('limit', this)" style="color:var(--neon-red);">Fuera de Límite</button>
+        <button class="btn-filter" data-filter="tol" onclick="setStatusFilter('tol', this)" style="color:var(--neon-amber);">Tolerancia</button>
+        <button class="btn-filter" data-filter="appetite" onclick="setStatusFilter('appetite', this)" style="color:var(--neon-green);">Apetito</button>
+        <select id="month-selector" class="month-select" onchange="renderAll()">
+          <option value="latest">Corte más reciente por KPI</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- VISTA 1: TARJETAS KPI -->
+    <section id="view-kpis"></section>
+
+    <!-- VISTA 2: TENDENCIAS -->
+    <section id="view-trends" class="hidden">
+      <div class="trends-grid" id="trends-grid"></div>
+    </section>
+
+    <!-- VISTA 3: MATRIZ HISTÓRICA -->
+    <section id="view-matrix" class="hidden">
+      <div class="matrix-wrap" id="matrix-wrap"></div>
+    </section>
+  </main>
+
+  <footer>
+    <div><strong>Crea Más Capital, S.A.P.I. de C.V., SOFOM E.N.R.</strong> · Unidad de Administración Integral de Riesgos (UAIR) · Reporte Ejecutivo para Consejo y Comité de Riesgos</div>
+    <button class="btn-uair" onclick="openAdminModal()">⚙ Actualizar Cierre · UAIR</button>
+  </footer>
+
+  <!-- MODAL FICHA TÉCNICA KPI -->
+  <div id="kpi-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('kpi-modal')">
+    <div class="modal-box" id="kpi-modal-content"></div>
+  </div>
+
+  <!-- MODAL ACTUALIZACIÓN UAIR -->
+  <div id="admin-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('admin-modal')">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <h3 style="font-size:16px;color:var(--neon-cyan);">Modo Actualización UAIR · Exportar Nuevo Cierre</h3>
+        <button class="modal-close" onclick="closeModal('admin-modal')">✕</button>
+      </div>
+      <p style="font-size:12.5px;color:var(--text-muted);margin-bottom:12px;">
+        Captura o actualiza los valores de un mes (existente o nuevo, ej. <strong>Dic</strong>) y descarga el archivo <strong>index.html</strong> autocontenido listo para publicar.
+      </p>
+      <div class="admin-grid">
+        <div>
+          <label style="font-size:11px;color:var(--text-muted);">Mes a capturar / editar (ej. Nov o Dic)</label>
+          <input id="admin-month" class="admin-input" type="text" value="Dic" />
+        </div>
+        <div>
+          <label style="font-size:11px;color:var(--text-muted);">Nueva contraseña de acceso</label>
+          <input id="admin-pwd" class="admin-input" type="text" />
+        </div>
+      </div>
+      <div id="admin-fields" style="max-height:300px;overflow-y:auto;margin-top:14px;border:1px solid var(--border);border-radius:10px;padding:10px;"></div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px;">
+        <button class="btn-tab" onclick="applyAdminChanges(false)">Aplicar en vista previa</button>
+        <button class="login-btn" style="width:auto;margin:0;padding:10px 16px;" onclick="applyAdminChanges(true)">Descargar index.html actualizado</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+/* CONFIGURACIÓN Y DATOS DEL TABLERO */
+let APP_CONFIG = {
+  password: "CMC2026",
+  months: ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov"],
+  categories: [
+    { id: "credit", name: "1. Riesgo de Crédito y Calidad de Activos" },
+    { id: "conc", name: "2. Concentración Patrimonial y Sectorial" },
+    { id: "profit", name: "3. Rentabilidad y Margen Financiero" },
+    { id: "eff", name: "4. Eficiencia Operativa" },
+    { id: "solv", name: "5. Solvencia, Capitalización y Liquidez" }
+  ],
+  kpis: [
+    {
+      id: "pe", cat: "credit", name: "Pérdida Esperada", unit: "%", dir: "max",
+      appetite: 4, tolerance: 6, limit: 8,
+      values: [22.60, 15.78, 15.55, 15.69, 16.11, 16.19, 15.31, 15.23, 15.11, 15.49, 16.56],
+      formula: "Reservas preventivas de calificación de cartera / Cartera Total",
+      risk: "La pérdida potencial estimada conserva un nivel estructuralmente elevado (+8.56 pp sobre límite) y repuntó en noviembre.",
+      action: "Recalibrar parámetros de severidad y PI por cosecha y tipo de garantía; intensificar recuperación y exigir mayores aforos."
+    },
+    {
+      id: "imor", cat: "credit", name: "Índice de Morosidad (IMOR)", unit: "%", dir: "max",
+      appetite: 4, tolerance: 6, limit: 8,
+      values: [36.14, 18.23, 17.91, 18.15, 18.37, 18.47, 17.60, 17.51, 17.36, 20.26, 22.03],
+      formula: "Cartera de Crédito Vencida / (Cartera Vigente + Cartera Vencida)",
+      risk: "El deterioro otoñal de octubre y noviembre revirtió la estabilización observada entre febrero y septiembre.",
+      action: "Reforzar cobranza preventiva temprana (1-30 días), acelerar recuperación judicial/extrajudicial y depurar cartera irrecuperable."
+    },
+    {
+      id: "cvn", cat: "credit", name: "Cartera Vencida Neta", unit: "%", dir: "max",
+      appetite: 1.50, tolerance: 2.00, limit: 2.50,
+      values: [28.78, 11.09, 10.78, 10.77, 10.58, 10.56, 9.55, 9.43, null, null, null],
+      formula: "(Cartera Vencida - Estimaciones Preventivas) / Cartera Total",
+      risk: "Aunque bajó -19.35 pp desde enero, persiste un remanente de 9.43% vencido sin respaldo de reserva.",
+      action: "Alinear el ritmo de constitución de estimaciones preventivas con el perfil real de vencimiento del portafolio."
+    },
+    {
+      id: "icor", cat: "credit", name: "Índice de Cobertura", unit: "x", dir: "min",
+      appetite: 1.50, tolerance: 1.25, limit: 1.00,
+      values: [0.20, 0.39, 0.40, 0.41, 0.42, 0.43, 0.46, 0.46, null, null, null],
+      formula: "Estimaciones Preventivas para Riesgos Crediticios / Cartera Vencida",
+      risk: "Las reservas cubren 46% de la cartera vencida al cierre disponible, con déficit de 54% frente al mínimo de 1.00x.",
+      action: "Ejecutar un programa escalonado de fortalecimiento de reservas priorizando créditos con mayor antigüedad en mora."
+    },
+    {
+      id: "calif_alta", cat: "credit", name: "Conc. Calif. Riesgo Alto", unit: "%", dir: "max",
+      appetite: 10, tolerance: 20, limit: 30,
+      values: [72.03, 35.03, 34.33, 33.60, 34.28, 34.45, 33.75, 33.57, 33.29, 34.19, 33.42],
+      formula: "Capital concentrado en acreditados con calificación C-1, C-2, D y E / Cartera",
+      risk: "Un tercio del portafolio permanece en grados especulativos o de alto riesgo, elevando la sensibilidad ante desaceleración.",
+      action: "Amortización acelerada de expedientes de riesgo alto y prohibición de renovaciones sin garantías líquidas adicionales."
+    },
+    {
+      id: "conc_indiv", cat: "conc", name: "Conc. por Acreditado", unit: "%c", dir: "max",
+      appetite: 30, tolerance: 35, limit: 40,
+      values: [150, 154, 158, 157, 154, 154, 154, 154, 160, 162, 159],
+      formula: "Exposición del acreditado con mayor capital entregado / Capital Contable",
+      risk: "Equivale a casi cuatro veces el límite máximo de 40% del capital, generando vulnerabilidad idiosincrática extrema.",
+      action: "Documentar plan vinculante de convergencia gradual, reforzar garantías reales/líquidas y vetar ampliaciones."
+    },
+    {
+      id: "conc_top3", cat: "conc", name: "Conc. 3 Clientes Princ.", unit: "%c", dir: "max",
+      appetite: 80, tolerance: 90, limit: 100,
+      values: [195, 198, 201, 201, 198, 197, 197, 197, 205, 196, 192],
+      formula: "Suma de exposición de los 3 mayores acreditados / Capital Contable",
+      risk: "Casi duplica el límite institucional de 100% del capital; un deterioro severo comprometería el patrimonio.",
+      action: "Formalizar convenios de amortización programada o sindicación de cartera y monitoreo individual mensual en Comité."
+    },
+    {
+      id: "conc_sector", cat: "conc", name: "Concentración por Sector", unit: "%", dir: "max",
+      appetite: 30, tolerance: 40, limit: 50,
+      values: [42.00, 64.84, 65.51, 66.59, 69.01, 69.50, 69.00, 68.64, 68.62, 65.10, 64.25],
+      formula: "Capital concentrado en el sector económico predominante / Cartera Total",
+      risk: "Casi dos terceras partes de los activos crediticios responden a un mismo sector económico.",
+      action: "Imponer techos de exposición sectorial en Comité de Crédito y orientar originación hacia sectores anticíclicos."
+    },
+    {
+      id: "min_aj", cat: "profit", name: "MIN Ajustado (anual.)", unit: "%", dir: "min",
+      appetite: 10.0, tolerance: 8.0, limit: 6.0,
+      values: [9.56, 7.14, 6.97, 7.40, 17.88, 7.54, 8.00, 8.55, null, null, null],
+      formula: "Margen Financiero Ajustado por Riesgos Crediticios (anual.) / Activos Productivos",
+      risk: "Se mantiene por encima del límite mínimo de 6.0%, operando en zona de tolerancia cercana al apetito.",
+      action: "Preservar disciplina en tasas activas y contener nuevas estimaciones preventivas para consolidarlo sobre 9%-10%."
+    },
+    {
+      id: "roa", cat: "profit", name: "ROA (anualizado)", unit: "%", dir: "min",
+      appetite: 3.00, tolerance: 2.50, limit: 2.00,
+      values: [-0.40, 0.27, 1.57, -1.87, 3.86, 1.83, -0.98, 0.08, null, null, null],
+      formula: "Utilidad Neta Anualizada / Activo Total",
+      risk: "Alta volatilidad mensual: el margen bruto es absorbido por picos de gasto operativo y cargas por deterioro crediticio.",
+      action: "Estabilizar la utilidad mensual mediante disciplina presupuestal y reducción de activos improductivos."
+    },
+    {
+      id: "roe", cat: "profit", name: "ROE (anualizado)", unit: "%", dir: "min",
+      appetite: 14.0, tolerance: 12.0, limit: 10.0,
+      values: [-1.46, 1.01, 5.82, -6.87, 13.62, 6.29, -3.36, 0.28, null, null, null],
+      formula: "Utilidad Neta Anualizada / Capital Contable",
+      risk: "Rendimiento patrimonial acotado (0.28%) frente a una base de capital amplia ($168.5M) y al riesgo asumido.",
+      action: "Elevar recurrencia de utilidad neta reactivando colocación rentable y controlando el costo de crédito."
+    },
+    {
+      id: "tasa_act", cat: "profit", name: "Tasa Activa (anual.)", unit: "%", dir: "min",
+      appetite: 18.0, tolerance: 16.0, limit: 14.0,
+      values: [20.31, 16.16, 17.37, 17.78, 29.24, 17.57, 18.36, 18.99, null, null, null],
+      formula: "Ingresos por Intereses Anualizados / Activos Productivos",
+      risk: "Supera el umbral de apetito (18.0%), reflejando adecuada fijación de precios del portafolio activo.",
+      action: "Asegurar que el devengo contractual se traduzca en flujo cobrado, evitando suspensión por mora."
+    },
+    {
+      id: "tasa_pas", cat: "profit", name: "Tasa Pasiva (anual.)", unit: "%", dir: "max",
+      appetite: 11.5, tolerance: 12.5, limit: 13.5,
+      values: [9.81, 8.41, 9.68, 9.44, 9.66, 9.13, 9.38, 9.27, null, null, null],
+      formula: "Gastos por Intereses Anualizados / Pasivos con Costo",
+      risk: "Costo de fondeo estable y competitivo (-2.23 pp debajo del techo de apetito).",
+      action: "Continuar diversificando líneas de fondeo y calzando plazos de vencimiento."
+    },
+    {
+      id: "spread", cat: "profit", name: "Spread de Tasas", unit: "%", dir: "min",
+      appetite: 6.50, tolerance: 3.50, limit: 0.50,
+      values: [10.50, 7.75, 7.69, 8.34, 19.59, 8.44, 8.98, 9.71, null, null, null],
+      formula: "Tasa Activa Anualizada - Tasa Pasiva Anualizada",
+      risk: "Diferencial financiero bruto robusto (+3.21 pp sobre apetito) antes de provisiones y gastos administrativos.",
+      action: "Proteger este diferencial comercial evitando su erosión por reservas crediticias y picos operativos."
+    },
+    {
+      id: "eficiencia", cat: "eff", name: "Índice de Eficiencia", unit: "%", dir: "max",
+      appetite: 40, tolerance: 45, limit: 50,
+      values: [38.70, 40.96, 36.28, 54.50, 49.43, 35.55, 50.22, 39.72, null, null, null],
+      formula: "Gastos de Administración / (Ingresos Totales de Operación + Estimación Preventiva)",
+      risk: "Cerró agosto en apetito (39.72%), pero mostró sensibilidad con incumplimientos puntuales en abril y julio.",
+      action: "Implementar periodificación mensual de gastos administrativos para evitar desviaciones sobre 45%."
+    },
+    {
+      id: "ef_op", cat: "eff", name: "Eficiencia Operativa", unit: "%", dir: "max",
+      appetite: 4, tolerance: 6, limit: 8,
+      values: [4.71, 4.83, 5.22, 6.71, 11.72, 4.95, 6.24, 4.95, null, null, null],
+      formula: "Gastos de Administración Anualizados / Activo Total",
+      risk: "Controlado en zona de tolerancia (4.95%), salvo el pico no recurrente observado en mayo (11.72%).",
+      action: "Estandarizar devengos mensuales de honorarios y gastos generales para converger hacia el apetito de 4%."
+    },
+    {
+      id: "icap", cat: "solv", name: "Índice de Capitalización", unit: "%", dir: "min",
+      appetite: 14, tolerance: 12, limit: 10,
+      values: [36.66, 35.16, 35.02, 35.72, 37.80, 38.23, 38.55, 38.37, null, null, null],
+      formula: "Capital Neto / Activos Sujetos a Riesgos Crediticios",
+      risk: "Fortaleza patrimonial sobresaliente (+28.37 pp sobre el límite mínimo), amortiguador clave ante pérdidas no esperadas.",
+      action: "Mantener política de retención patrimonial mientras se ejecutan los planes de desconcentración y reservas."
+    },
+    {
+      id: "apalanc", cat: "solv", name: "Razón Apalancamiento", unit: "x", dir: "max",
+      appetite: 2.69, tolerance: 2.76, limit: 2.70,
+      values: [2.67, 2.52, 2.45, 2.43, 2.47, 2.45, 2.43, 2.47, null, null, null],
+      formula: "Pasivo Total / Capital Contable",
+      risk: "Estructura de financiamiento equilibrada y descendente desde enero (2.67x a 2.47x).",
+      action: "Conservar el apalancamiento debajo de 2.50x mientras se corrige la calidad de activos."
+    },
+    {
+      id: "r_cred", cat: "solv", name: "Riesgo de Crédito (Cap.)", unit: "%c", dir: "max",
+      appetite: 48, tolerance: 64, limit: 80,
+      values: [22.11, 24.50, 22.84, 22.41, 22.16, 22.04, 22.10, 20.94, null, null, null],
+      formula: "Requerimiento de Capital por Riesgo de Crédito (8% APR) / Capital Contable",
+      risk: "Consumo patrimonial contenido (20.94%), muy por debajo del apetito de 48%.",
+      action: "Verificar periódicamente que las ponderaciones de riesgo capturen los repuntes recientes de mora."
+    },
+    {
+      id: "r_merc", cat: "solv", name: "Riesgo de Mercado (Cap.)", unit: "%c", dir: "max",
+      appetite: 6, tolerance: 8, limit: 10,
+      values: [2.12, null, 2.83, null, 3.52, null, null, null, null, null, null],
+      formula: "Requerimiento de Capital por Riesgo de Mercado / Capital Contable",
+      risk: "Sensibilidad moderada y acotada (3.52%), aunque con reporte bimestral pendiente de mensualizar.",
+      action: "Estandarizar medición mensual continua para eliminar meses sin corte en el tablero."
+    },
+    {
+      id: "r_op", cat: "solv", name: "Riesgo Operacional (Cap.)", unit: "%c", dir: "max",
+      appetite: 6, tolerance: 8, limit: 10,
+      values: [3.94, 3.94, 3.92, 3.94, 3.90, 3.88, 3.89, 3.89, null, null, null],
+      formula: "Requerimiento por Riesgo Operacional (15% margen financiero) / Capital Contable",
+      risk: "Exposición controlada y estable alrededor de 3.89% del capital contable.",
+      action: "Mantener bitácoras de incidentes operativos y controles internos preventivos."
+    },
+    {
+      id: "liq", cat: "solv", name: "Brechas de Liquidez", unit: "$M", dir: "liq",
+      appetite: 0, tolerance: 0, limit: 0,
+      values: [18, null, 22, null, 33, null, null, null, null, null, null],
+      formula: "Flujo de ingresos por cartera de crédito - Egresos por fondeo",
+      risk: "Superávit creciente ($18M → $22M → $33M), mitigando riesgo de iliquidez inmediata.",
+      action: "Incorporar cálculo mensual sistemático por bandas de vencimiento ponderando cobranza real."
+    }
+  ]
+};
+
+let currentView = "kpis";
+let statusFilter = "all";
+
+function checkLogin(e) {
+  e.preventDefault();
+  const val = document.getElementById("pwd-input").value.trim();
+  if (val === APP_CONFIG.password) {
+    document.getElementById("login-screen").style.display = "none";
+    initDashboard();
+  } else {
+    document.getElementById("login-error").style.display = "block";
+  }
+  return false;
+}
+
+function getLatestEntry(kpi, selectedIdx = "latest") {
+  if (selectedIdx !== "latest") {
+    const idx = parseInt(selectedIdx, 10);
+    const v = kpi.values[idx];
+    let prev = null;
+    for (let i = idx - 1; i >= 0; i--) { if (kpi.values[i] !== null) { prev = kpi.values[i]; break; } }
+    return { val: v, idx, month: APP_CONFIG.months[idx], prev };
+  }
+  for (let i = kpi.values.length - 1; i >= 0; i--) {
+    if (kpi.values[i] !== null && kpi.values[i] !== undefined) {
+      let prev = null;
+      for (let j = i - 1; j >= 0; j--) { if (kpi.values[j] !== null) { prev = kpi.values[j]; break; } }
+      return { val: kpi.values[i], idx: i, month: APP_CONFIG.months[i], prev };
+    }
+  }
+  return { val: null, idx: -1, month: "S/D", prev: null };
+}
+
+function evalStatus(kpi, val) {
+  if (val === null || val === undefined) return "nodata";
+  if (kpi.dir === "liq") return val > 0 ? "appetite" : (val === 0 ? "tol" : "limit");
+  if (kpi.dir === "max") {
+    if (val > kpi.limit) return "limit";
+    if (val > kpi.appetite) return "tol";
+    return "appetite";
+  } else {
+    if (val < kpi.limit) return "limit";
+    if (val < kpi.appetite) return "tol";
+    return "appetite";
+  }
+}
+
+function fmtVal(val, unit) {
+  if (val === null || val === undefined) return "—";
+  if (unit === "$M") return (val >= 0 ? "+$" : "-$") + Math.abs(val) + "M";
+  if (unit === "x") return val.toFixed(2) + "x";
+  if (unit === "%c") return (Number.isInteger(val) ? val : val.toFixed(2)) + "%";
+  return val.toFixed(2) + "%";
+}
+
+function statusLabel(st) {
+  if (st === "limit") return "Fuera de Límite";
+  if (st === "tol") return "Tolerancia";
+  if (st === "appetite") return "Apetito";
+  return "Sin corte";
+}
+
+function statusColor(st) {
+  if (st === "limit") return "var(--neon-red)";
+  if (st === "tol") return "var(--neon-amber)";
+  if (st === "appetite") return "var(--neon-green)";
+  return "var(--text-dim)";
+}
+
+function initDashboard() {
+  const sel = document.getElementById("month-selector");
+  sel.innerHTML = '<option value="latest">Corte más reciente por KPI</option>';
+  APP_CONFIG.months.forEach((m, i) => {
+    sel.innerHTML += `<option value="${i}">Corte: ${m} 2026</option>`;
+  });
+  renderAll();
+}
+
+function renderAll() {
+  const selMonth = document.getElementById("month-selector").value;
+  renderGlobalStatus(selMonth);
+  renderStrategicPulse();
+  renderKPIs(selMonth);
+  renderTrends();
+  renderMatrix();
+}
+
+function renderGlobalStatus(selMonth) {
+  let counts = { limit: 0, tol: 0, appetite: 0, nodata: 0 };
+  APP_CONFIG.kpis.forEach(k => {
+    const { val } = getLatestEntry(k, selMonth);
+    counts[evalStatus(k, val)]++;
+  });
+  const activeTotal = counts.limit + counts.tol + counts.appetite || 1;
+  const r = 44, c = 2 * Math.PI * r;
+  const pLim = (counts.limit / activeTotal) * c;
+  const pTol = (counts.tol / activeTotal) * c;
+  const pApp = (counts.appetite / activeTotal) * c;
+
+  document.getElementById("global-donut").innerHTML = `
+    <circle cx="60" cy="60" r="${r}" fill="none" stroke="#131c31" stroke-width="13"/>
+    <circle cx="60" cy="60" r="${r}" fill="none" stroke="#ff3b5c" stroke-width="13"
+      stroke-dasharray="${pLim} ${c}" transform="rotate(-90 60 60)"/>
+    <circle cx="60" cy="60" r="${r}" fill="none" stroke="#ffb800" stroke-width="13"
+      stroke-dasharray="${pTol} ${c}" stroke-dashoffset="${-pLim}" transform="rotate(-90 60 60)"/>
+    <circle cx="60" cy="60" r="${r}" fill="none" stroke="#00f59b" stroke-width="13"
+      stroke-dasharray="${pApp} ${c}" stroke-dashoffset="${-(pLim + pTol)}" transform="rotate(-90 60 60)"/>
+    <text x="60" y="57" text-anchor="middle" fill="#fff" font-size="20" font-weight="800" font-family="monospace">${activeTotal}</text>
+    <text x="60" y="72" text-anchor="middle" fill="#94a3b8" font-size="9" font-weight="700">INDICADORES</text>
+  `;
+
+  const items = [
+    { key: "limit", label: "Fuera de Límite", count: counts.limit, color: "#ff3b5c" },
+    { key: "tol", label: "Zona de Tolerancia", count: counts.tol, color: "#ffb800" },
+    { key: "appetite", label: "Dentro de Apetito", count: counts.appetite, color: "#00f59b" }
+  ];
+  document.getElementById("global-bars").innerHTML = items.map(it => {
+    const pct = Math.round((it.count / activeTotal) * 100);
+    return `
+      <div class="status-item" onclick="setStatusFilter('${it.key}')">
+        <div class="status-item-top">
+          <span style="color:${it.color};">${it.label}</span>
+          <span class="num">${it.count} (${pct}%)</span>
+        </div>
+        <div class="status-bar-bg">
+          <div class="status-bar-fill" style="width:${pct}%;background:${it.color};box-shadow:0 0 8px ${it.color};"></div>
+        </div>
+      </div>`;
+  }).join("");
+}
+
+function makeDualSpark(arr1, arr2, col1, col2) {
+  const clean1 = arr1.map((v, i) => v !== null ? { v, i } : null).filter(Boolean);
+  const clean2 = arr2.map((v, i) => v !== null ? { v, i } : null).filter(Boolean);
+  const all = [...clean1.map(d => d.v), ...clean2.map(d => d.v)];
+  if (!all.length) return "";
+  const min = Math.min(...all), max = Math.max(...all), span = (max - min) || 1;
+  const maxI = Math.max(arr1.length - 1, 1);
+  const toPts = list => list.map(d => `${(d.i / maxI) * 240},${42 - ((d.v - min) / span) * 34}`).join(" ");
+  return `
+    <svg class="pulse-chart" viewBox="0 0 240 46" preserveAspectRatio="none">
+      <polyline fill="none" stroke="${col1}" stroke-width="2.2" points="${toPts(clean1)}"/>
+      <polyline fill="none" stroke="${col2}" stroke-width="2.2" stroke-dasharray="4 2" points="${toPts(clean2)}"/>
+    </svg>`;
+}
+
+function renderStrategicPulse() {
+  const byId = id => APP_CONFIG.kpis.find(k => k.id === id);
+  const cards = [
+    {
+      title: "Deterioro Crediticio (Nov)", tag: "Alerta Crítica", tagCol: "var(--neon-red)",
+      k1: { label: "Índice Morosidad", val: "22.03%", ref: "Lím: 8.00% (+14.03 pp)", col: "var(--neon-red)" },
+      k2: { label: "Pérdida Esperada", val: "16.56%", ref: "Lím: 8.00% (+8.56 pp)", col: "var(--neon-red)" },
+      chart: makeDualSpark(byId("imor").values, byId("pe").values, "#ff3b5c", "#ffb800")
+    },
+    {
+      title: "Concentración Patrimonial (Nov)", tag: "Exposición Alta", tagCol: "var(--neon-red)",
+      k1: { label: "Top 3 Clientes", val: "192%", ref: "Lím: 100% Cap. (+92 pp)", col: "var(--neon-red)" },
+      k2: { label: "Acreditado Máx.", val: "159%", ref: "Lím: 40% Cap. (+119 pp)", col: "var(--neon-red)" },
+      chart: makeDualSpark(byId("conc_top3").values, byId("conc_indiv").values, "#ff3b5c", "#a855f7")
+    },
+    {
+      title: "Solvencia y Margen Bruto (Ago)", tag: "Fortaleza", tagCol: "var(--neon-green)",
+      k1: { label: "Capitalización ICAP", val: "38.37%", ref: "Apetito: 14.0% (+24.4 pp)", col: "var(--neon-green)" },
+      k2: { label: "Spread de Tasas", val: "9.71%", ref: "Apetito: 6.50% (+3.21 pp)", col: "var(--neon-cyan)" },
+      chart: makeDualSpark(byId("icap").values, byId("spread").values, "#00f59b", "#00d4ff")
+    },
+    {
+      title: "Cobertura y Retorno Neto (Ago)", tag: "Presión", tagCol: "var(--neon-amber)",
+      k1: { label: "Índice Cobertura", val: "0.46x", ref: "Lím: 1.00x (-0.54x)", col: "var(--neon-red)" },
+      k2: { label: "ROE Anualizado", val: "0.28%", ref: "Lím: 10.0% (-9.72 pp)", col: "var(--neon-amber)" },
+      chart: makeDualSpark(byId("icor").values.map(v => v !== null ? v * 20 : null), byId("roe").values, "#00d4ff", "#ffb800")
+    }
+  ];
+  document.getElementById("pulse-grid").innerHTML = cards.map(c => `
+    <div class="pulse-card">
+      <div class="pulse-head">
+        <span>${c.title}</span>
+        <span style="font-size:10px;font-weight:800;color:${c.tagCol};">${c.tag}</span>
+      </div>
+      <div class="pulse-kpis">
+        <div class="mini-kpi">
+          <div class="mini-kpi-label">${c.k1.label}</div>
+          <div class="mini-kpi-val num" style="color:${c.k1.col};">${c.k1.val}</div>
+          <div class="mini-kpi-ref num">${c.k1.ref}</div>
+        </div>
+        <div class="mini-kpi">
+          <div class="mini-kpi-label">${c.k2.label}</div>
+          <div class="mini-kpi-val num" style="color:${c.k2.col};">${c.k2.val}</div>
+          <div class="mini-kpi-ref num">${c.k2.ref}</div>
+        </div>
+      </div>
+      ${c.chart}
+    </div>
+  `).join("");
+}
+
+function makeSparkline(values, color) {
+  const pts = values.map((v, i) => v !== null ? { v, i } : null).filter(Boolean);
+  if (pts.length < 2) return "";
+  const min = Math.min(...pts.map(p => p.v));
+  const max = Math.max(...pts.map(p => p.v));
+  const span = (max - min) || 1;
+  const maxI = Math.max(values.length - 1, 1);
+  const poly = pts.map(p => `${(p.i / maxI) * 110},${34 - ((p.v - min) / span) * 28}`).join(" ");
+  const last = pts[pts.length - 1];
+  const lx = (last.i / maxI) * 110;
+  const ly = 34 - ((last.v - min) / span) * 28;
+  return `
+    <svg class="kpi-spark" viewBox="0 0 115 38">
+      <polyline fill="none" stroke="${color}" stroke-width="2.2" points="${poly}"/>
+      <circle cx="${lx}" cy="${ly}" r="3.2" fill="${color}"/>
+    </svg>`;
+}
+
+function calcThermoPct(kpi, val) {
+  if (val === null) return 0;
+  if (kpi.dir === "liq") return val > 0 ? 85 : 15;
+  const top = Math.max(kpi.limit, kpi.appetite, val) * 1.15 || 1;
+  return Math.min(100, Math.max(8, (val / top) * 100));
+}
+
+function renderKPIs(selMonth) {
+  const container = document.getElementById("view-kpis");
+  container.innerHTML = APP_CONFIG.categories.map(cat => {
+    const items = APP_CONFIG.kpis.filter(k => k.cat === cat.id).filter(k => {
+      if (statusFilter === "all") return true;
+      const { val } = getLatestEntry(k, selMonth);
+      return evalStatus(k, val) === statusFilter;
+    });
+    if (!items.length) return "";
+    return `
+      <div class="cat-section">
+        <div class="cat-header">
+          <div class="cat-title"><span class="cat-dot"></span>${cat.name}</div>
+          <span style="font-size:11px;color:var(--text-muted);">${items.length} indicadores</span>
+        </div>
+        <div class="kpi-grid">
+          ${items.map(k => {
+            const { val, month, prev } = getLatestEntry(k, selMonth);
+            const st = evalStatus(k, val);
+            const col = statusColor(st);
+            let deltaTxt = "Sin variación previa";
+            if (val !== null && prev !== null) {
+              const diff = val - prev;
+              const sign = diff > 0 ? "+" : "";
+              deltaTxt = `${sign}${diff.toFixed(2)} vs mes previo`;
+            }
+            const thermo = calcThermoPct(k, val);
+            const limTxt = k.dir === "liq" ? "Apet: >0 | Lím: <0" : `Apet: ${fmtVal(k.appetite, k.unit)} · Lím: ${fmtVal(k.limit, k.unit)}`;
+            return `
+              <div class="kpi-card ${st}" onclick="openKpiModal('${k.id}')">
+                <div class="kpi-top">
+                  <div class="kpi-name">${k.name}</div>
+                  <div class="kpi-badges">
+                    <span class="badge-cut">${month}</span>
+                    <span class="badge-status ${st}">${statusLabel(st)}</span>
+                  </div>
+                </div>
+                <div class="kpi-mid">
+                  <div>
+                    <div class="kpi-val num" style="color:${col};">${fmtVal(val, k.unit)}</div>
+                    <div class="kpi-delta num">${deltaTxt}</div>
+                  </div>
+                  ${makeSparkline(k.values, col)}
+                </div>
+                <div class="thermo-labels"><span>${limTxt}</span><span>Ver ficha →</span></div>
+                <div class="thermo-track">
+                  <div class="thermo-fill" style="width:${thermo}%;background:${col};box-shadow:0 0 8px ${col};"></div>
+                </div>
+              </div>`;
+          }).join("")}
+        </div>
+      </div>`;
+  }).join("");
+}
+
+function renderTrends() {
+  const pairs = [
+    { title: "1A. Índice de Morosidad vs. Pérdida Esperada (%)", ids: ["imor", "pe"], colors: ["#ff3b5c", "#ffb800"] },
+    { title: "1B. Cartera Vencida Neta (%) y Cobertura (x10)", ids: ["cvn", "icor"], colors: ["#00d4ff", "#00f59b"], scale2: 10 },
+    { title: "2A. Concentración Top 3 vs. Acreditado Individual (% Capital)", ids: ["conc_top3", "conc_indiv"], colors: ["#ff3b5c", "#a855f7"] },
+    { title: "2B. Concentración Sectorial vs. Riesgo Alto (% Cartera)", ids: ["conc_sector", "calif_alta"], colors: ["#00d4ff", "#ffb800"] },
+    { title: "3A. Tasa Activa, Tasa Pasiva y Spread (%)", ids: ["tasa_act", "tasa_pas", "spread"], colors: ["#00f59b", "#ff3b5c", "#00d4ff"] },
+    { title: "3B. Retornos Anualizados: ROE vs. ROA (%)", ids: ["roe", "roa"], colors: ["#a855f7", "#ffb800"] },
+    { title: "4. Índice de Eficiencia vs. Eficiencia Operativa (%)", ids: ["eficiencia", "ef_op"], colors: ["#00d4ff", "#00f59b"] },
+    { title: "5. Índice de Capitalización vs. Consumo Riesgo Crédito (%)", ids: ["icap", "r_cred"], colors: ["#00f59b", "#ffb800"] }
+  ];
+  const months = APP_CONFIG.months;
+  document.getElementById("trends-grid").innerHTML = pairs.map(g => {
+    const series = g.ids.map((id, idx) => {
+      const k = APP_CONFIG.kpis.find(x => x.id === id);
+      const mult = (idx === 1 && g.scale2) ? g.scale2 : 1;
+      return { name: k.name, color: g.colors[idx], pts: k.values.map((v, i) => v !== null ? { v: v * mult, i } : null).filter(Boolean) };
+    });
+    const allV = series.flatMap(s => s.pts.map(p => p.v));
+    const min = Math.min(...allV, 0), max = Math.max(...allV, 1), span = (max - min) || 1;
+    const w = 420, h = 150, pad = 22;
+    const lines = series.map(s => {
+      const poly = s.pts.map(p => `${pad + (p.i / Math.max(months.length - 1, 1)) * (w - pad * 2)},${h - pad - ((p.v - min) / span) * (h - pad * 2)}`).join(" ");
+      return `<polyline fill="none" stroke="${s.color}" stroke-width="2.5" points="${poly}"/>`;
+    }).join("");
+    const labels = months.map((m, i) => `<text x="${pad + (i / Math.max(months.length - 1, 1)) * (w - pad * 2)}" y="${h - 5}" text-anchor="middle" fill="#64748b" font-size="9">${m}</text>`).join("");
+    const legend = series.map(s => `<span style="display:inline-flex;align-items:center;gap:5px;margin-right:12px;font-size:11px;color:#cbd5e1;"><i style="width:10px;height:3px;background:${s.color};display:inline-block;"></i>${s.name}</span>`).join("");
+    return `
+      <div class="trend-card">
+        <div class="trend-title">${g.title}</div>
+        <div style="margin-bottom:8px;">${legend}</div>
+        <svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;background:#070b16;border-radius:10px;">
+          ${lines}${labels}
+        </svg>
+      </div>`;
+  }).join("");
+}
+
+function renderMatrix() {
+  const mHeaders = APP_CONFIG.months.map(m => `<th>${m}</th>`).join("");
+  const rows = APP_CONFIG.kpis.map(k => {
+    const cells = k.values.map(v => {
+      if (v === null) return `<td style="color:var(--text-dim);">—</td>`;
+      const st = evalStatus(k, v);
+      const cls = st === "limit" ? "cell-limit" : (st === "tol" ? "cell-tol" : "cell-app");
+      return `<td class="num ${cls}">${fmtVal(v, k.unit)}</td>`;
+    }).join("");
+    return `
+      <tr onclick="openKpiModal('${k.id}')" style="cursor:pointer;">
+        <td>${k.name}</td>
+        <td class="num" style="color:var(--neon-green);">${k.dir === "liq" ? ">0" : fmtVal(k.appetite, k.unit)}</td>
+        <td class="num" style="color:var(--neon-amber);">${k.dir === "liq" ? "0" : fmtVal(k.tolerance, k.unit)}</td>
+        <td class="num" style="color:var(--neon-red);">${k.dir === "liq" ? "<0" : fmtVal(k.limit, k.unit)}</td>
+        ${cells}
+      </tr>`;
+  }).join("");
+  document.getElementById("matrix-wrap").innerHTML = `
+    <table class="matrix">
+      <thead><tr><th>Indicador</th><th>Apetito</th><th>Tolerancia</th><th>Límite</th>${mHeaders}</tr></thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+}
+
+function switchView(view, btn) {
+  currentView = view;
+  document.querySelectorAll(".btn-tab").forEach(b => b.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+  ["kpis", "trends", "matrix"].forEach(v => {
+    document.getElementById("view-" + v).classList.toggle("hidden", v !== view);
+  });
+}
+
+function setStatusFilter(st, btn) {
+  statusFilter = st;
+  document.querySelectorAll(".btn-filter").forEach(b => b.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+  else {
+    const target = document.querySelector(`.btn-filter[data-filter="${st}"]`);
+    if (target) target.classList.add("active");
+  }
+  switchView("kpis", document.querySelector(".btn-tab"));
+  renderKPIs(document.getElementById("month-selector").value);
+}
+
+function openKpiModal(id) {
+  const k = APP_CONFIG.kpis.find(x => x.id === id);
+  const { val, month } = getLatestEntry(k, "latest");
+  const st = evalStatus(k, val);
+  const col = statusColor(st);
+  const histCells = APP_CONFIG.months.map((m, i) => `
+    <div style="background:#070b16;padding:6px 8px;border-radius:7px;border:1px solid var(--border);text-align:center;">
+      <div style="font-size:10px;color:var(--text-dim);">${m}</div>
+      <div class="num" style="font-size:12px;font-weight:700;color:${k.values[i] !== null ? statusColor(evalStatus(k, k.values[i])) : '#475569'};">
+        ${fmtVal(k.values[i], k.unit)}
+      </div>
+    </div>`).join("");
+
+  document.getElementById("kpi-modal-content").innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;">
+      <div>
+        <span class="badge-status ${st}">${statusLabel(st)} · Corte ${month} 2026</span>
+        <h3 style="font-size:20px;margin-top:8px;">${k.name}</h3>
+      </div>
+      <button class="modal-close" onclick="closeModal('kpi-modal')">✕</button>
+    </div>
+    <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:14px;align-items:center;">
+      <div class="num" style="font-size:32px;font-weight:800;color:${col};">${fmtVal(val, k.unit)}</div>
+      <div style="font-size:12px;color:var(--text-muted);">
+        Apetito: <strong style="color:var(--neon-green);">${k.dir === "liq" ? ">0" : fmtVal(k.appetite, k.unit)}</strong> ·
+        Tolerancia: <strong style="color:var(--neon-amber);">${k.dir === "liq" ? "0" : fmtVal(k.tolerance, k.unit)}</strong> ·
+        Límite: <strong style="color:var(--neon-red);">${k.dir === "liq" ? "<0" : fmtVal(k.limit, k.unit)}</strong>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:6px;margin-top:14px;">${histCells}</div>
+    <div class="detail-block"><h4>Fórmula Metodológica UAIR</h4><p class="num" style="font-size:12px;">${k.formula}</p></div>
+    <div class="detail-block"><h4>Implicación de Riesgo</h4><p>${k.risk}</p></div>
+    <div class="detail-block"><h4>Plan de Acción y Mitigación</h4><p>${k.action}</p></div>
+  `;
+  document.getElementById("kpi-modal").classList.remove("hidden");
+}
+
+function openAdminModal() {
+  document.getElementById("admin-pwd").value = APP_CONFIG.password;
+  document.getElementById("admin-fields").innerHTML = APP_CONFIG.kpis.map(k => {
+    const { val } = getLatestEntry(k, "latest");
+    return `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--border);">
+        <span style="font-size:12px;">${k.name} (${k.unit})</span>
+        <input class="admin-input" style="width:110px;" data-kpi="${k.id}" type="text" placeholder="vacío = S/D" value="${val !== null ? val : ''}" />
+      </div>`;
+  }).join("");
+  document.getElementById("admin-modal").classList.remove("hidden");
+}
+
+function applyAdminChanges(downloadFile) {
+  const newPwd = document.getElementById("admin-pwd").value.trim();
+  if (newPwd) APP_CONFIG.password = newPwd;
+  const mName = document.getElementById("admin-month").value.trim();
+  if (mName) {
+    let mIdx = APP_CONFIG.months.indexOf(mName);
+    if (mIdx === -1) {
+      APP_CONFIG.months.push(mName);
+      mIdx = APP_CONFIG.months.length - 1;
+      APP_CONFIG.kpis.forEach(k => k.values.push(null));
+    }
+    document.querySelectorAll("#admin-fields input").forEach(inp => {
+      const k = APP_CONFIG.kpis.find(x => x.id === inp.dataset.kpi);
+      const raw = inp.value.trim();
+      k.values[mIdx] = raw === "" ? null : parseFloat(raw);
+    });
+  }
+  initDashboard();
+  closeModal("admin-modal");
+
+  if (downloadFile) {
+    let html = document.documentElement.outerHTML;
+    const cfgMarker = /let APP_CONFIG = \{[\s\S]*?\n\};/;
+    html = "<!DOCTYPE html>\n" + html.replace(cfgMarker, "let APP_CONFIG = " + JSON.stringify(APP_CONFIG, null, 2) + ";");
+    const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "index.html";
+    a.click();
+  }
+}
+
+function closeModal(id) { document.getElementById(id).classList.add("hidden"); }
+</script>
+</body>
+</html>
